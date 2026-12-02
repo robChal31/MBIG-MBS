@@ -19,12 +19,13 @@ function jsonResponse($status, $message, $data = null, $httpCode = 200) {
     exit();
 }
 
-function generateRedeemCodeFromAPI($eventId, $qty, $discount = 100) {
+function generateRedeemCodeFromAPI($eventId, $qty, $discount = 100, $event_prefix_code) {
     $url = 'https://hadiryuk.id/api/createpromo';
     $data = array(
         'id_event' => $eventId,
         'quota' => $qty,
-        'diskon' => $discount
+        'diskon' => $discount,
+        'prefix' => $event_prefix_code
     );
 
     $ch = curl_init($url);
@@ -121,9 +122,11 @@ $user = mysqli_fetch_assoc($userResult);
 $userId = $user['id'];
 
 // 2. Cek apakah user memiliki benefit ini melalui pk
-$checkBenefitSql = "SELECT p.id as pk_id, p.benefit_id, p.no_pk, p.start_at, p.expired_at
+$checkBenefitSql = "SELECT p.id as pk_id, p.benefit_id, p.no_pk, p.start_at, p.expired_at, prog.event_prefix_code
                     FROM mp_user_pks up
                     INNER JOIN pk p ON up.pk_id = p.id
+                    INNER JOIN draft_benefit as db on db.id_draft = p.benefit_id
+                    INNER JOIN programs as prog on prog.code = db.program or prog.name = db.program
                     INNER JOIN draft_benefit_list d ON p.benefit_id = d.id_draft
                     WHERE up.user_id = $userId AND d.id_benefit_list = '$benefitId'";
 
@@ -137,6 +140,8 @@ $pkData = mysqli_fetch_assoc($benefitResult);
 
 // 3. Cek expired
 $expired = strtotime($pkData['expired_at']) < time();
+$event_prefix_code = $pkData['event_prefix_code'];
+
 if ($expired) {
     jsonResponse('error', 'Benefit has expired', null, 400);
 }
@@ -178,7 +183,7 @@ if ($qty > $availableQuota) {
 }
 
 // 5. Generate redeem code dari API eksternal
-$redeemCode = generateRedeemCodeFromAPI($eventId, $qty, 100);
+$redeemCode = generateRedeemCodeFromAPI($eventId, $qty, 100, $event_prefix_code);
 
 if (!$redeemCode) {
     jsonResponse('error', 'Failed to generate redeem code. Please try again later.', null, 500);
