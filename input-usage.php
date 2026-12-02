@@ -66,7 +66,7 @@ $role = $_SESSION['role'];
 $subbenefit = '';
 $sql = "SELECT
             dbl.*, dtb.redeemable, db.ref_id, db.year, db.program, dtb.subject,
-            peg.code as event_group_code, peg.desc as event_group_desc,
+            peg.code as event_group_code, peg.desc as event_group_desc, prog.event_prefix_code,
             CASE 
                 WHEN EXISTS (
                     SELECT 1 
@@ -125,6 +125,7 @@ if (($now > $expiredDate) && $usages['redeemable'] == 1) {
 $subbenefit = $usages['subbenefit'] ? trim($usages['subbenefit']) : '';
 $subject    = $usages['subject'] ? trim($usages['subject']) : '';
 $event_group_code = $usages['event_group_code'] ? trim($usages['event_group_code']) : '';
+$event_prefix_code = $usages['event_prefix_code'] ? trim($usages['event_prefix_code']) : '';
 $subbenefit_q = "SELECT * FROM subbenefits WHERE name = '$subbenefit'";
 $subBQ_result = $conn->query($subbenefit_q);
 $subbenefit_data = $subBQ_result->fetch_assoc();
@@ -144,6 +145,7 @@ if(strtolower($usages['program']) == 'cbls3' && $usages['year'] == 1) {
                 <div class="col-12 mb-3">
                     <label class="form-label">Used At</label>
                     <input type="date" name="used_at" class="form-control form-control-sm" value="" required>
+                    <input type="hidden" name="event_prefix_code" class="form-control form-control-sm" value="<?= $event_prefix_code ?>" required>
                 </div>
                 <div class="col-12 mb-3">
                     <label class="form-label">Description</label>

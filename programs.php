@@ -111,6 +111,7 @@
                             <th scope="col">Is Dynamic</th>
                             <th scope="col">Event Group Code</th>
                             <th scope="col">Event Group Desc</th>
+                            <th scope="col">Event Prefix Code</th>
                             <th scope="col">Created at</th>
                             <th scope="col">Updated at</th>
                             <th scope="col">Action</th>
@@ -137,6 +138,7 @@
                               </td>
                               <td class="text-start"><?= $program['event_group_code'] ?? 'None' ?></td>
                               <td class="text-start"><?= $program['event_group_desc'] ?? 'None' ?></td>
+                              <td class="text-start"><?= $program['event_prefix_code'] ?? 'None' ?></td>
                               <td class="text-start"><?= $program['created_at'] ?></td>
                               <td class="text-start"><?= $program['updated_at'] ?></td>
                               <td class="text-center">

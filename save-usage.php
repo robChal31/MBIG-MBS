@@ -30,6 +30,7 @@
     $event      = $_POST['event'] ?? NULL;
     $discount   = $_POST['diskon'] ?? NULL;
     $id_ticket  = $_POST['id_ticket'] ?? NULL;
+    $event_prefix_code  = $_POST['event_prefix_code'] ?? NULL;
 
 
 
@@ -45,6 +46,7 @@
                 'id_ticket' => $id_ticket,
                 'quota' => $qty,
                 'diskon' => $discount,
+                'prefix' => $event_prefix_code
             );
 
             $ch = curl_init($url);

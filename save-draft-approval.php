@@ -468,8 +468,8 @@
                 $sql = "INSERT INTO `draft_approval` (`id_draft_approval`, `id_draft`, `date`, `token`, `id_user_approver`, `status`) VALUES (NULL, '$id_draft', current_timestamp(), '".$tokenLeader."', '5', '0');";
                 mysqli_query($conn,$sql);
 
-                $subject = $year == 1 ? "Program $program di $school_name Telah Berhasil diverifikasi" : "Program perubahan PK Tahun Ke-$year di $school_name Telah Berhasil diverifikasi";
-                $message = "<p>Kami ingin menginformasikan bahwa program $program untuk $school_name telah berhasil diverifikasi oleh Marketing Secretary.</p>
+                $subject = $year == 1 ? "Program $uc_program di $school_name Telah Berhasil diverifikasi" : "Program perubahan PK Tahun Ke-$year di $school_name Telah Berhasil diverifikasi";
+                $message = "<p>Kami ingin menginformasikan bahwa program $uc_program untuk $school_name telah berhasil diverifikasi oleh Marketing Secretary.</p>
                             <p> Mohon untuk segera mengecek dan konfirmasi program tersebut.</p>
         
                             <p>Sarangheyo, Kamsahamnida💖💖💖</p>" . '<br><br>

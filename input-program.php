@@ -104,7 +104,13 @@
                     </small>
                 </div>
 
-                <div class="col-4 mb-3">
+                <div class="col-6 mb-3">
+                    <label class="form-label">Event Program Prefix</label>
+                    <input type="text" name="event_prefix_code" class="form-control form-control-sm" value="<?= $program['event_prefix_code'] ?? '' ?>" placeholder="Ex: MPP/SKKS/SKAM/Prestasi" required>
+                    <span class="text-muted small" style="font-size: 10px !important;">Digunakan untuk menandai prefix voucher code benefit</span>
+                </div>
+
+                <div class="col-2 mb-3">
                     <label class="form-label d-flex">Is PK</label>
                     <select name="is_pk" id="is_pk" class="form-control form-control-sm select2 col-12" style="width: 100%;" required>
                         <option value="" disabled selected>Select Type</option>
@@ -113,7 +119,7 @@
                     </select>
                 </div>
 
-                <div class="col-4 mb-3">
+                <div class="col-2 mb-3">
                     <label class="form-label d-flex">Is General</label>
                     <select name="is_classified" id="is_classified" class="form-control form-control-sm select2 col-12" style="width: 100%;" required>
                         <option value="" disabled selected>Select Type</option>
@@ -122,7 +128,7 @@
                     </select>
                 </div>
 
-                <div class="col-4 mb-3">
+                <div class="col-2 mb-3">
                     <label class="form-label">Is Dynamic</label>
                     <select name="is_dynamic" id="is_dynamic" class="form-control form-control-sm select2 col-12" style="width: 100%;" required>
                         <option value="" disabled selected>Select Type</option>

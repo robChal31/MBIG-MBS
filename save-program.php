@@ -38,6 +38,8 @@ $is_dynamic                 = $_POST['is_dynamic'] ?? 1;
 $discount                   = $_POST['discount'] ?? 0;
 $schools                    = $_POST['schools'] ?? [];
 $has_omzet_scheme_discount  = $_POST['has_omzet_scheme_discount'] ?? 0;
+$event_prefix_code          = $_POST['event_prefix_code'] ?? '';
+
 $ranges = $_POST['ranges'] ?? [];
 
 if (preg_match('/\s/', $code)) {
@@ -112,7 +114,8 @@ try {
                     program_category_id = $program_category_id_sql,
                     is_dynamic = '$is_dynamic',
                     discount = '$discount',
-                    has_omzet_scheme_discount = '$has_omzet_scheme_discount'
+                    has_omzet_scheme_discount = '$has_omzet_scheme_discount',
+                    event_prefix_code = '$event_prefix_code'
                 WHERE id = '$id_program'";
 
         if (!$conn->query($sql)) {
@@ -151,8 +154,8 @@ try {
             ? 'NULL' 
             : "'" . sanitize_input($conn, $program_category_id) . "'";
 
-        $sql = "INSERT INTO programs (name, code, is_pk, created_at, is_classified, program_category_id, is_dynamic, discount, has_omzet_scheme_discount) VALUES (
-            '$name', '$code', '$is_pk', NOW(), '$is_classified', $program_category_id_sql, '$is_dynamic', '$discount', '$has_omzet_scheme_discount')";
+        $sql = "INSERT INTO programs (name, code, is_pk, created_at, is_classified, program_category_id, is_dynamic, discount, has_omzet_scheme_discount, event_prefix_code) VALUES (
+            '$name', '$code', '$is_pk', NOW(), '$is_classified', $program_category_id_sql, '$is_dynamic', '$discount', '$has_omzet_scheme_discount', '$event_prefix_code')";
         
         if (!$conn->query($sql)) {
             throw new Exception('Query failed: ' . $conn->error);

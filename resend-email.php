@@ -329,8 +329,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id_draft'])) {
             } elseif ($app_id == 5) {
                 // Pending Novi (Admin/HoS sudah verifikasi)
                 $latest_notes = getLatestNotes($conn, $id_draft, 1); // Notes dari Admin
-                $subject = $year == 1 ? "Program $program di $school_name Telah Berhasil diverifikasi" : "Program perubahan PK Tahun Ke-$year di $school_name Telah Berhasil diverifikasi";
-                $message = "<p>Kami ingin menginformasikan bahwa program $program untuk $school_name telah berhasil diverifikasi oleh Marketing Secretary.</p><p> Mohon untuk segera mengecek dan konfirmasi program tersebut.</p><p>Sarangheyo, Kamsahamnida💖💖💖</p>" . '<br><br><strong>Notes dari Approver:</strong><br><div style="background:#f8f9fa;padding:10px;border-left:4px solid #dc3545;margin-top:6px;">'.nl2br(htmlspecialchars(str_replace(['&#13;', '&#10;', '&amp;#13;', '&amp;#10;'], ["\n", "\n", "\n", "\n"], stripslashes($latest_notes)), ENT_QUOTES, 'UTF-8')).'</div>';
+                $subject = $year == 1 ? "Program $uc_program di $school_name Telah Berhasil diverifikasi" : "Program perubahan PK Tahun Ke-$year di $school_name Telah Berhasil diverifikasi";
+                $message = "<p>Kami ingin menginformasikan bahwa program $uc_program untuk $school_name telah berhasil diverifikasi oleh Marketing Secretary.</p><p> Mohon untuk segera mengecek dan konfirmasi program tersebut.</p><p>Sarangheyo, Kamsahamnida💖💖💖</p>" . '<br><br><strong>Notes dari Approver:</strong><br><div style="background:#f8f9fa;padding:10px;border-left:4px solid #dc3545;margin-top:6px;">'.nl2br(htmlspecialchars(str_replace(['&#13;', '&#10;', '&amp;#13;', '&amp;#10;'], ["\n", "\n", "\n", "\n"], stripslashes($latest_notes)), ENT_QUOTES, 'UTF-8')).'</div>';
                 $send_result = sendEmail('novitasari@mentaribooks.com', 'Novi', $subject, $message, $config, $fileUrl);
                 $message_result = "<div class='alert alert-info'>Status: <b>Menunggu Verifikasi Admin</b>. Mengirim ulang email ke Novi (beserta Notes dari Admin).</div>";
             } else {
