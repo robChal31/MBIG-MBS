@@ -183,10 +183,15 @@ if ($qty > $availableQuota) {
 }
 
 // 5. Generate redeem code dari API eksternal
-$redeemCode = generateRedeemCodeFromAPI($eventId, $qty, $event_prefix_code, 100);
 
-if (!$redeemCode) {
-    jsonResponse('error', 'Failed to generate redeem code. Please try again later.', null, 500);
+try {
+    $redeemCode = generateRedeemCodeFromAPI($eventId, $qty, $event_prefix_code, 100);
+    if (!$redeemCode) {
+        jsonResponse('error', 'Failed to generate redeem code (Empty response)', null, 500);
+    }
+} catch (Exception $e) {
+    // Ini akan menangkap error cURL dan menampilkannya ke Postman
+    jsonResponse('error', 'API Error: ' . $e->getMessage(), null, 502); 
 }
 
 // 6. Insert ke benefit_usages
