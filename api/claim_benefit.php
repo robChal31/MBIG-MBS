@@ -19,7 +19,7 @@ function jsonResponse($status, $message, $data = null, $httpCode = 200) {
     exit();
 }
 
-function generateRedeemCodeFromAPI($eventId, $qty, $discount = 100, $event_prefix_code) {
+function generateRedeemCodeFromAPI($eventId, $qty, $event_prefix_code, $discount = 100){
     $url = 'https://hadiryuk.id/api/createpromo';
     $data = array(
         'id_event' => $eventId,
@@ -183,7 +183,7 @@ if ($qty > $availableQuota) {
 }
 
 // 5. Generate redeem code dari API eksternal
-$redeemCode = generateRedeemCodeFromAPI($eventId, $qty, 100, $event_prefix_code);
+$redeemCode = generateRedeemCodeFromAPI($eventId, $qty, $event_prefix_code, 100);
 
 if (!$redeemCode) {
     jsonResponse('error', 'Failed to generate redeem code. Please try again later.', null, 500);
