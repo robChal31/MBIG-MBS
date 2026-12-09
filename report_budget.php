@@ -210,7 +210,7 @@ while ($r = mysqli_fetch_assoc($result)) {
                             <table class="table align-middle rpt-table" id="table_id">
                                 <thead class="table-light">
                                     <tr>
-                                        <th class="txt-center" style="width:50px">No</th>
+                                        <th class="txt-center" style="width:50px">ID Draft</th>
                                         <th>Tanggal</th>
                                         <th>EC</th>
                                         <th>Sekolah</th>
@@ -244,7 +244,7 @@ while ($r = mysqli_fetch_assoc($result)) {
                                         </tr>
                                     <?php else: $no = 1; foreach ($rows as $r): ?>
                                         <tr>
-                                            <td class="txt-center text-muted"><?= $no++ ?></td>
+                                            <td class="txt-center text-muted"><?= $r['id_draft'] ?></td>
                                             <td><?= $r['Tanggal'] ? date('d M Y', strtotime($r['Tanggal'])) : '-' ?></td>
                                             <td class="fw-semibold"><?= htmlspecialchars($r['EC'] ?? '-') ?></td>
                                             <td><?= htmlspecialchars($r['Sekolah'] ?? '-') ?></td>
