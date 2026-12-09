@@ -24,7 +24,16 @@ $sql = "SELECT
             b.year,
             IFNULL(SUM(ct.qty), 0) AS total_qty,
             IFNULL(SUM(ct.usulan_harga), 0) AS total_usulan_harga,
-            IFNULL(SUM(ct.qty * ct.usulan_harga), 0) AS omset
+            IFNULL(SUM(ct.qty * ct.usulan_harga), 0) AS omset,
+            
+            -- Total Benefit Keseluruhan
+            IFNULL(dbl.total_benefit, 0) AS total_benefit,
+            
+            -- Total Benefit Per Tahun
+            IFNULL(dbl.total_benefit_tahun1, 0) AS total_benefit_tahun1,
+            IFNULL(dbl.total_benefit_tahun2, 0) AS total_benefit_tahun2,
+            IFNULL(dbl.total_benefit_tahun3, 0) AS total_benefit_tahun3
+
         FROM draft_benefit b
         LEFT JOIN draft_approval a ON a.id_draft = b.id_draft
         LEFT JOIN segments seg ON seg.id = b.segment
@@ -33,6 +42,20 @@ $sql = "SELECT
         LEFT JOIN pk pk ON pk.benefit_id = b.id_draft
         LEFT JOIN programs prog ON prog.name = b.program OR prog.code = b.program
         LEFT JOIN calc_table ct ON ct.id_draft = b.id_draft
+
+        -- SUBQUERY DIPERBARUI UNTUK HITUNG PER TAHUN
+        LEFT JOIN (
+            SELECT 
+                id_draft, 
+                SUM(calcValue) AS total_benefit,
+                -- Menggunakan IFNULL untuk jaga-jaga kalau qty2/qty3 ada yang kosong (NULL)
+                SUM(IFNULL(qty, 0) * IFNULL(manualValue, 0)) AS total_benefit_tahun1,
+                SUM(IFNULL(qty2, 0) * IFNULL(manualValue, 0)) AS total_benefit_tahun2,
+                SUM(IFNULL(qty3, 0) * IFNULL(manualValue, 0)) AS total_benefit_tahun3
+            FROM draft_benefit_list
+            GROUP BY id_draft
+        ) dbl ON dbl.id_draft = b.id_draft 
+
         WHERE b.status = 1
             AND b.verified = 1
             AND b.confirmed = 1
@@ -47,12 +70,21 @@ if (!$result) die('Query error: ' . mysqli_error($conn));
 
 $rows = [];
 $sum_alokasi = $sum_qty = $sum_usulan = $sum_omset = 0;
+// Tambahan variabel untuk total benefit
+$sum_benefit = $sum_b1 = $sum_b2 = $sum_b3 = 0;
+
 while ($r = mysqli_fetch_assoc($result)) {
     $rows[] = $r;
     $sum_alokasi += (float)$r['alokasi'];
     $sum_qty     += (float)$r['total_qty'];
     $sum_usulan  += (float)$r['total_usulan_harga'];
     $sum_omset   += (float)$r['omset'];
+    
+    // Tambahan akumulasi benefit
+    $sum_benefit += (float)$r['total_benefit'];
+    $sum_b1      += (float)$r['total_benefit_tahun1'];
+    $sum_b2      += (float)$r['total_benefit_tahun2'];
+    $sum_b3      += (float)$r['total_benefit_tahun3'];
 }
 ?>
 <style>
@@ -192,12 +224,19 @@ while ($r = mysqli_fetch_assoc($result)) {
                                         <th class="txt-money">Qty</th>
                                         <th class="txt-money">Usulan Harga</th>
                                         <th class="txt-money">Omset</th>
+                                        
+                                        <!-- KOLOM BARU -->
+                                        <th class="txt-money">Total Benefit</th>
+                                        <th class="txt-money">Benefit Th 1</th>
+                                        <th class="txt-money">Benefit Th 2</th>
+                                        <th class="txt-money">Benefit Th 3</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <?php if (empty($rows)): ?>
                                         <tr>
-                                            <td colspan="14" class="text-center text-muted py-5">
+                                            <!-- Colspan diubah dari 14 ke 18 karena nambah 4 kolom -->
+                                            <td colspan="18" class="text-center text-muted py-5">
                                                 <i class="fas fa-inbox fa-2x d-block mb-2 opacity-50"></i>
                                                 <div class="fw-semibold mb-1">Tidak ada data</div>
                                                 <small>Coba ubah periode tanggal</small>
@@ -223,9 +262,16 @@ while ($r = mysqli_fetch_assoc($result)) {
                                             <td class="txt-money"><?= number_format((float)$r['total_qty'], 0, ',', '.') ?></td>
                                             <td class="txt-money"><?= number_format((float)$r['total_usulan_harga'], 0, ',', '.') ?></td>
                                             <td class="txt-money fw-semibold text-success"><?= number_format((float)$r['omset'], 0, ',', '.') ?></td>
+                                            
+                                            <!-- ISI KOLOM BARU -->
+                                            <td class="txt-money fw-bold text-primary"><?= number_format((float)$r['total_benefit'], 0, ',', '.') ?></td>
+                                            <td class="txt-money text-secondary"><?= number_format((float)$r['total_benefit_tahun1'], 0, ',', '.') ?></td>
+                                            <td class="txt-money text-secondary"><?= number_format((float)$r['total_benefit_tahun2'], 0, ',', '.') ?></td>
+                                            <td class="txt-money text-secondary"><?= number_format((float)$r['total_benefit_tahun3'], 0, ',', '.') ?></td>
                                         </tr>
                                     <?php endforeach; endif; ?>
                                 </tbody>
+                                <!-- FOOTER TABLE (Jika mau diaktifkan, hapus tanda komentar) -->
                                 <!-- <?php if (!empty($rows)): ?>
                                     <tfoot class="table-light">
                                         <tr class="fw-bold">
@@ -235,6 +281,12 @@ while ($r = mysqli_fetch_assoc($result)) {
                                             <td class="txt-money"><?= number_format($sum_qty, 0, ',', '.') ?></td>
                                             <td class="txt-money"><?= number_format($sum_usulan, 0, ',', '.') ?></td>
                                             <td class="txt-money text-success"><?= number_format($sum_omset, 0, ',', '.') ?></td>
+                                            
+                                            TAMBAHAN TOTAL KOLOM BARU
+                                            <td class="txt-money text-primary"><?= number_format($sum_benefit, 0, ',', '.') ?></td>
+                                            <td class="txt-money"><?= number_format($sum_b1, 0, ',', '.') ?></td>
+                                            <td class="txt-money"><?= number_format($sum_b2, 0, ',', '.') ?></td>
+                                            <td class="txt-money"><?= number_format($sum_b3, 0, ',', '.') ?></td>
                                         </tr>
                                     </tfoot>
                                 <?php endif; ?> -->
