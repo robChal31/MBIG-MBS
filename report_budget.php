@@ -1,8 +1,8 @@
 <?php include 'header.php'; 
 
 // ===================== FILTER =====================
-$start_date = $_POST['start_date'] ?? '2025-10-01';
-$end_date   = $_POST['end_date']   ?? '2026-10-01';
+$start_date = $_POST['start_date'] ?? date('Y-m-d', strtotime('-1 year'));
+$end_date   = $_POST['end_date']   ?? date('Y-m-d');
 
 // Validasi format tanggal
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start_date)) $start_date = '2025-10-01';
