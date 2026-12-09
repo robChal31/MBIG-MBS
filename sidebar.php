@@ -44,22 +44,22 @@
             <?php endif; ?>
             <a href="school_pic.php" class="nav-item nav-link <?= $last_path_with_query == 'school_pic.php' ? "active" : '' ?>"><i class="fas fa-users"></i>School Program</a>
 
-            <?php if($_SESSION['role'] != 'ec'): ?>
-                <!-- 🔥 REPORT - Collapse Otomatis -->
-                <a class="nav-item nav-link d-flex align-items-center <?= $report_active ? 'active' : '' ?>" 
-                   data-bs-toggle="collapse" 
-                   href="#collapsibleNav2" 
-                   aria-expanded="<?= $report_expanded ?>">
-                    <i class="fas fa-chart-line"></i>
-                    <span class="flex-grow-1">Report</span>
-                    <i class="fas fa-chevron-down chevron-icon"></i>
-                </a>
+            <!-- 🔥 REPORT - Collapse Otomatis -->
+            <a class="nav-item nav-link d-flex align-items-center <?= $report_active ? 'active' : '' ?>" 
+                data-bs-toggle="collapse" 
+                href="#collapsibleNav2" 
+                aria-expanded="<?= $report_expanded ?>">
+                <i class="fas fa-chart-line"></i>
+                <span class="flex-grow-1">Report</span>
+                <i class="fas fa-chevron-down chevron-icon"></i>
+            </a>
 
-                <div class="collapse <?= $report_active ? 'show' : '' ?>" id="collapsibleNav2">
-                    <ul class="list-unstyled ms-3">
-                        <li>
-                            <a style="font-size: 11px" href="report_budget.php" class="nav-link <?= $path == 'report_budget.php' ? "active" : '' ?>"><i class="fas fa-chart-line"></i> Budget Benefit</a>
-                        </li>
+            <div class="collapse <?= $report_active ? 'show' : '' ?>" id="collapsibleNav2">
+                <ul class="list-unstyled ms-3">
+                    <li>
+                        <a style="font-size: 11px" href="report_budget.php" class="nav-link <?= $path == 'report_budget.php' ? "active" : '' ?>"><i class="fas fa-chart-line"></i> Budget Benefit</a>
+                    </li>
+                    <?php if($_SESSION['role'] != 'ec'): ?>
                         <li>
                             <a style="font-size: 11px" href="report.php" class="nav-link <?= $path == 'report.php' ? "active" : '' ?>"><i class="fas fa-chart-line"></i> Programs</a>
                         </li>
@@ -72,9 +72,10 @@
                         <li>
                             <a style="font-size: 11px" href="report_partnership.php" class="nav-link <?= $path == 'report_partnership.php' ? "active" : '' ?>"><i class="fas fa-chart-line"></i> Partnership</a>
                         </li> -->
-                    </ul>
-                </div>
-            <?php endif; ?>
+                    <?php endif; ?>
+                </ul>
+            </div>
+            
             <?php if($_SESSION['role'] == 'admin') { ?>
                 
                 <!-- 🔥 MASTER DATA - Collapse Otomatis -->
