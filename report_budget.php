@@ -5,8 +5,12 @@ $start_date = $_POST['start_date'] ?? date('Y-m-d', strtotime('-1 year'));
 $end_date   = $_POST['end_date']   ?? date('Y-m-d');
 
 // Validasi format tanggal
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start_date)) $start_date = '2025-10-01';
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date))   $end_date   = '2026-10-01';
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start_date)) $start_date = date('Y-m-d', strtotime('-1 year'));
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date))   $end_date   = date('Y-m-d');
+
+$id_user = $_SESSION['id_user'];
+$role    = $_SESSION['role'];
+
 
 // ===================== QUERY =====================
 $sql = "SELECT 
@@ -22,7 +26,6 @@ $sql = "SELECT
             pk.expired_at AS Expired,
             b.alokasi,
             b.year,
-            b.cashback,
             IFNULL(SUM(ct.qty), 0) AS total_qty,
             IFNULL(SUM(ct.usulan_harga), 0) AS total_usulan_harga,
             IFNULL(SUM(ct.qty * ct.usulan_harga), 0) AS omset,
@@ -40,16 +43,16 @@ $sql = "SELECT
         LEFT JOIN segments seg ON seg.id = b.segment
         LEFT JOIN schools sc ON sc.id = b.school_name
         LEFT JOIN user c ON c.id_user = b.id_ec
+        LEFT JOIN user_segments us ON us.id_user = b.id_ec AND us.segment_id = b.segment -- Tambahan JOIN
         LEFT JOIN pk pk ON pk.benefit_id = b.id_draft
         LEFT JOIN programs prog ON prog.name = b.program OR prog.code = b.program
         LEFT JOIN calc_table ct ON ct.id_draft = b.id_draft
 
-        -- SUBQUERY DIPERBARUI UNTUK HITUNG PER TAHUN
+        -- SUBQUERY HITUNG BENEFIT PER TAHUN
         LEFT JOIN (
             SELECT 
                 id_draft, 
                 SUM(calcValue) AS total_benefit,
-                -- Menggunakan IFNULL untuk jaga-jaga kalau qty2/qty3 ada yang kosong (NULL)
                 SUM(IFNULL(qty, 0) * IFNULL(manualValue, 0)) AS total_benefit_tahun1,
                 SUM(IFNULL(qty2, 0) * IFNULL(manualValue, 0)) AS total_benefit_tahun2,
                 SUM(IFNULL(qty3, 0) * IFNULL(manualValue, 0)) AS total_benefit_tahun3
@@ -57,7 +60,19 @@ $sql = "SELECT
             GROUP BY id_draft
         ) dbl ON dbl.id_draft = b.id_draft 
 
-        WHERE b.status = 1
+        WHERE ";
+
+// LOGIKA FILTER ROLE EC
+if ($role == 'ec') {
+    $sql .= " (a.id_user_approver = '$id_user'
+               OR us.leadid  = '$id_user'
+               OR us.leadid2 = '$id_user'
+               OR us.leadid3 = '$id_user'
+               OR b.id_ec = '$id_user') 
+              AND ";
+}
+
+$sql .= " b.status = 1
             AND b.verified = 1
             AND b.confirmed = 1
             AND b.deleted_at IS NULL
