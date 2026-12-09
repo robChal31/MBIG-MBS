@@ -22,6 +22,7 @@ $sql = "SELECT
             pk.expired_at AS Expired,
             b.alokasi,
             b.year,
+            b.cashback,
             IFNULL(SUM(ct.qty), 0) AS total_qty,
             IFNULL(SUM(ct.usulan_harga), 0) AS total_usulan_harga,
             IFNULL(SUM(ct.qty * ct.usulan_harga), 0) AS omset,
@@ -211,19 +212,19 @@ while ($r = mysqli_fetch_assoc($result)) {
                                 <thead class="table-light">
                                     <tr>
                                         <th class="txt-center" style="width:50px">ID Draft</th>
-                                        <th>Tanggal</th>
                                         <th>EC</th>
                                         <th>Sekolah</th>
                                         <th>Segment</th>
                                         <th>Program</th>
                                         <th class="txt-center">Jenis PK</th>
-                                        <th class="txt-money">Alokasi</th>
                                         <th>No PK</th>
                                         <th class="txt-center">Mulai</th>
                                         <th class="txt-center">Expired</th>
                                         <th class="txt-money">Qty</th>
                                         <th class="txt-money">Usulan Harga</th>
                                         <th class="txt-money">Omset</th>
+                                        <th class="txt-money">Alokasi</th>
+                                        <th class="txt-money">Cashback(%)</th>
                                         
                                         <!-- KOLOM BARU -->
                                         <th class="txt-money">Total Benefit</th>
@@ -245,7 +246,6 @@ while ($r = mysqli_fetch_assoc($result)) {
                                     <?php else: $no = 1; foreach ($rows as $r): ?>
                                         <tr>
                                             <td class="txt-center text-muted"><?= $r['id_draft'] ?></td>
-                                            <td><?= $r['Tanggal'] ? date('d M Y', strtotime($r['Tanggal'])) : '-' ?></td>
                                             <td class="fw-semibold"><?= htmlspecialchars($r['EC'] ?? '-') ?></td>
                                             <td><?= htmlspecialchars($r['Sekolah'] ?? '-') ?></td>
                                             <td><?= htmlspecialchars(ucfirst($r['Segment'] ?? '-')) ?></td>
@@ -255,15 +255,16 @@ while ($r = mysqli_fetch_assoc($result)) {
                                                     <?= $r['Jenis_PK'] ?>
                                                 </span>
                                             </td>
-                                            <td class="txt-money"><?= number_format((float)$r['alokasi'], 0, ',', '.') ?></td>
                                             <td class="font-monospace" style="font-size:.75rem"><?= htmlspecialchars($r['NoPK'] ?? '-') ?></td>
                                             <td class="txt-center"><?= $r['Mulai'] ? date('d M Y', strtotime($r['Mulai'])) : '-' ?></td>
                                             <td class="txt-center"><?= $r['Expired'] ? date('d M Y', strtotime($r['Expired'])) : '-' ?></td>
                                             <td class="txt-money"><?= number_format((float)$r['total_qty'], 0, ',', '.') ?></td>
                                             <td class="txt-money"><?= number_format((float)$r['total_usulan_harga'], 0, ',', '.') ?></td>
                                             <td class="txt-money fw-semibold text-success"><?= number_format((float)$r['omset'], 0, ',', '.') ?></td>
+                                            <td class="txt-money"><?= number_format((float)$r['alokasi'], 0, ',', '.') ?></td>
                                             
                                             <!-- ISI KOLOM BARU -->
+                                            <td class="txt-money text-secondary"><?= number_format((float)$r['cashback'], 0, ',', '.') ?></td>
                                             <td class="txt-money fw-bold text-primary"><?= number_format((float)$r['total_benefit'], 0, ',', '.') ?></td>
                                             <td class="txt-money text-secondary"><?= number_format((float)$r['total_benefit_tahun1'], 0, ',', '.') ?></td>
                                             <td class="txt-money text-secondary"><?= number_format((float)$r['total_benefit_tahun2'], 0, ',', '.') ?></td>

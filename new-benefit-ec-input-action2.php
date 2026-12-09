@@ -946,9 +946,9 @@
                 $ccList
             );
 
-            // if ($resultLeader !== true) {
-            //     echo $resultLeader;
-            // }
+            if ($resultLeader !== true) {
+                echo $resultLeader;
+            }
 
             // ===================== KIRIM EMAIL KE EC =====================
             $subjectEC = 'Woohoo, Pengajuan kamu sudah berhasil diajukan! Untuk program ' . $uc_program . ' ' . $school_name;
