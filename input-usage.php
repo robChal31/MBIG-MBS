@@ -66,7 +66,7 @@ $role = $_SESSION['role'];
 $subbenefit = '';
 $sql = "SELECT
             dbl.*, dtb.redeemable, db.ref_id, db.year, db.program, dtb.subject,
-            peg.code as event_group_code, peg.desc as event_group_desc, prog.event_prefix_code,
+            peg.code as event_group_code, peg.desc as event_group_desc, prog.event_prefix_code, prog.program_category_id,
             CASE 
                 WHEN EXISTS (
                     SELECT 1 
@@ -119,6 +119,14 @@ if(count($usages)) {
 
 if (($now > $expiredDate) && $usages['redeemable'] == 1) {
     echo '<div class="alert alert-danger">Benefit sudah melewati expired date</div>';
+    exit;
+}
+
+$program_category_id = $usages['program_category_id'];
+$redeemable = $usages['redeemable'];
+
+if ($program_category_id == 1 && $redeemable == 1) {
+    echo '<div class="alert alert-danger">Benefit training kolektif MPP hanya bisa digunakan di platform MPP</div>';
     exit;
 }
 

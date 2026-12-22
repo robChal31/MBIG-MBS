@@ -21,7 +21,7 @@ function jsonResponse($status, $message, $data = null, $httpCode = 200) {
     exit();
 }
 
-// 🔥 Fungsi untuk menentukan quota aktif berdasarkan tanggal
+// 🔥 Fungsi untuk menentukan quota aktif + rekap quota per tahun berdasarkan tanggal
 function getActiveQuota($startAt, $expiredAt, $qty1, $qty2, $qty3, $usedQty1, $usedQty2, $usedQty3) {
     $startDate = new DateTime($startAt);
     $currentDate = new DateTime();
@@ -29,72 +29,82 @@ function getActiveQuota($startAt, $expiredAt, $qty1, $qty2, $qty3, $usedQty1, $u
     $currentDate->setTime(0, 0, 0);
     $expiredDate->setTime(0, 0, 0);
     $startDate->setTime(0, 0, 0);
-    // Jika sudah expired
-    if ($currentDate > $expiredDate) {
+
+    // 🔥 Data mentah quota tiap tahun (usage sudah dipisah per tahun di benefit_usages)
+    $raw = [
+        1 => ['qty' => (int)$qty1, 'used' => (int)$usedQty1],
+        2 => ['qty' => (int)$qty2, 'used' => (int)$usedQty2],
+        3 => ['qty' => (int)$qty3, 'used' => (int)$usedQty3],
+    ];
+
+    // 🔥 Hitung selisih bulan secara akurat untuk tahu sedang di tahun ke berapa
+    $currentYear = null;
+
+    if ($currentDate < $startDate) {
+        // Belum mulai → anggap tahun ke-1
+        $currentYear = 1;
+    } else {
+        $diff = $startDate->diff($currentDate);
+        $totalMonths = ($diff->y * 12) + $diff->m;
+
+        // 🔥 Jika selisih hari > 0 dan bulan sudah genap, tambah 1 bulan
+        if ($diff->days >= 365 && $diff->m == 0 && $diff->d > 0) {
+            $totalMonths = 12;
+        }
+
+        if ($totalMonths < 12) {
+            $currentYear = 1;
+        } elseif ($totalMonths < 24) {
+            $currentYear = 2;
+        } elseif ($totalMonths <= 36) {
+            $currentYear = 3;
+        }
+    }
+
+    // 🔥 Expired kalau lewat expired_at atau sudah lewat 3 tahun
+    $isExpired = $currentDate > $expiredDate || $currentYear === null;
+    $activeYear = $isExpired ? null : $currentYear;
+
+    // 🔥 Rekap SEMUA tahun (termasuk tahun yang tidak aktif)
+    $yearly = [];
+    foreach ($raw as $year => $data) {
+        $available = $data['qty'] - $data['used'];
+        $yearly[] = [
+            'year' => $year,
+            'total' => $data['qty'],
+            'used' => $data['used'],
+            'available' => $available > 0 ? $available : 0,
+            'is_active' => $year === $activeYear,
+            'is_passed' => $currentYear !== null && $year < $currentYear,
+            'is_future' => $currentYear !== null && $year > $currentYear,
+        ];
+    }
+
+    // 🔥 Kalau expired, field utama tetap 0 (kompatibel dengan response lama)
+    if ($isExpired) {
         return [
             'year' => null,
+            'current_year' => $currentYear,
             'total' => 0,
             'used' => 0,
             'available' => 0,
-            'is_expired' => true
+            'is_expired' => true,
+            'yearly' => $yearly,
         ];
     }
-    
-    // 🔥 Hitung selisih bulan secara akurat
-    $diff = $startDate->diff($currentDate);
-    $totalMonths = ($diff->y * 12) + $diff->m;
-    
-    // 🔥 Jika selisih hari > 0 dan bulan sudah genap, tambah 1 bulan
-    if ($diff->days >= 365 && $diff->m == 0 && $diff->d > 0) {
-        $totalMonths = 12;
-    }
-    
-    // Tentukan tahun ke berapa
-    if ($totalMonths < 12) {
-        // Tahun ke-1
-        $totalQuota = (int)$qty1;
-        $usedQuota = (int)$usedQty1;
-        $availableQuota = $totalQuota - $usedQuota;
-        return [
-            'year' => 1,
-            'total' => $totalQuota,
-            'used' => $usedQuota,
-            'available' => $availableQuota > 0 ? $availableQuota : 0,
-            'is_expired' => false
-        ];
-    } elseif ($totalMonths < 24) {
-        // Tahun ke-2
-        $totalQuota = (int)$qty2;
-        $usedQuota = (int)$usedQty2;
-        $availableQuota = $totalQuota - $usedQuota;
-        return [
-            'year' => 2,
-            'total' => $totalQuota,
-            'used' => $usedQuota,
-            'available' => $availableQuota > 0 ? $availableQuota : 0,
-            'is_expired' => false
-        ];
-    } elseif ($totalMonths <= 36) {
-        // Tahun ke-3
-        $totalQuota = (int)$qty3;
-        $usedQuota = (int)$usedQty3;
-        $availableQuota = $totalQuota - $usedQuota;
-        return [
-            'year' => 3,
-            'total' => $totalQuota,
-            'used' => $usedQuota,
-            'available' => $availableQuota > 0 ? $availableQuota : 0,
-            'is_expired' => false
-        ];
-    }
-    
-    // Melebihi 3 tahun
+
+    $totalQuota = $raw[$currentYear]['qty'];
+    $usedQuota = $raw[$currentYear]['used'];
+    $availableQuota = $totalQuota - $usedQuota;
+
     return [
-        'year' => null,
-        'total' => 0,
-        'used' => 0,
-        'available' => 0,
-        'is_expired' => true
+        'year' => $currentYear,
+        'current_year' => $currentYear,
+        'total' => $totalQuota,
+        'used' => $usedQuota,
+        'available' => $availableQuota > 0 ? $availableQuota : 0,
+        'is_expired' => false,
+        'yearly' => $yearly,
     ];
 }
 
